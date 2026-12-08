@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Project-Based Learning Library</title><meta name="claude:search" content="A digital library styled as an office with a bookshelf. Each subject is a book with seven pages, one for each of Grades 4 to 9 and 11, showing a project video with the name and description of each project."><meta name="claude:viewport-fit-sides" content="cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Poppins:wght@500;600;700" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Layout: an office room (plaque, bookcase with three books, desk). A click opens the book: contents spread first, then one spread per project (media on the right page, explanation on the left). */
+:root{
+  --bg:#E6ECEE; --ink:#14262E; --muted:#51666F; --line:#C9D5DA; --card:#FFFFFF;
+  --accent:#0F6E8C; --accent-soft:#D5EBF2;
+  --wall:#D3E2E0; --wall2:#BFD3D1; --floor:#C7A079;
+  --wood:#A06F47; --wood-dark:#744A2B; --case-back:#5C3F2A;
+  --plaque:#1D3A4C; --plaque-ink:#F1F6F8;
+  --glass:#BCE0EE; --glass2:#E5F4FA; --sun:#F2C14E;
+  --leaf:#3E8E5C; --leaf2:#2F7049; --pot:#B5573A; --metal:#33424B;
+  --sticky:#FFE79A; --sticky-ink:#4A3A00;
+  --paper:#FDFCF9; --paper-ink:#1B2B33; --paper-muted:#5B6D75; --paper-line:#DFE5E8;
+  --font-display:'Poppins','Nunito',system-ui,sans-serif;
+  --font-body:'Nunito',system-ui,sans-serif;
+  --font-mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1216; --ink:#E4EEF1; --muted:#9BB0B8; --line:#22343B; --card:#14222A;
+    --accent:#5CC4DF; --accent-soft:#143645;
+    --wall:#16272C; --wall2:#101D22; --floor:#2B1F16;
+    --wood:#5C3E28; --wood-dark:#3E2819; --case-back:#2B1D13;
+    --plaque:#0B171D; --plaque-ink:#E4EEF1;
+    --glass:#1E3A4A; --glass2:#2D5568; --sun:#C9A53C;
+    --leaf:#4FAE74; --leaf2:#3A8A59; --pot:#9A4A32; --metal:#7C919B;
+    --sticky:#D2B440; --sticky-ink:#241C00;
+    --paper:#18252F; --paper-ink:#E6EEF2; --paper-muted:#9FB2BC; --paper-line:#2A3B46;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1216; --ink:#E4EEF1; --muted:#9BB0B8; --line:#22343B; --card:#14222A;
+  --accent:#5CC4DF; --accent-soft:#143645;
+  --wall:#16272C; --wall2:#101D22; --floor:#2B1F16;
+  --wood:#5C3E28; --wood-dark:#3E2819; --case-back:#2B1D13;
+  --plaque:#0B171D; --plaque-ink:#E4EEF1;
+  --glass:#1E3A4A; --glass2:#2D5568; --sun:#C9A53C;
+  --leaf:#4FAE74; --leaf2:#3A8A59; --pot:#9A4A32; --metal:#7C919B;
+  --sticky:#D2B440; --sticky-ink:#241C00;
+  --paper:#18252F; --paper-ink:#E6EEF2; --paper-muted:#9FB2BC; --paper-line:#2A3B46;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);line-height:1.35;text-wrap:balance;margin:0}
+
+/* ---------- the room ---------- */
+.room{border-radius:22px;overflow:hidden;background:linear-gradient(var(--wall),var(--wall2));border:1px solid var(--line)}
+.room-top{display:flex;justify-content:center;padding:26px 16px 0}
+.plaque{background:var(--plaque);color:var(--plaque-ink);border-radius:10px;padding:12px 28px;text-align:center;
+  box-shadow:0 6px 0 rgba(0,0,0,.18),inset 0 0 0 2px rgba(255,255,255,.14)}
+.plaque h1{font-size:clamp(22px,4.6vw,38px);font-weight:700}
+.plaque p{margin:2px 0 0;font-size:14px;opacity:.8}
+.stage{display:flex;align-items:flex-end;justify-content:center;gap:34px;padding:28px 16px 0}
+.deco-side{display:none;flex:0 0 120px;align-self:center}
+.case{flex:1 1 auto;max-width:620px;min-width:0;background:var(--wood);padding:14px 14px 0;border-radius:10px 10px 0 0;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.case-in{background:var(--case-back);border-radius:4px 4px 0 0}
+.shelf{display:flex;align-items:flex-end;padding:14px 16px 0;border-bottom:12px solid var(--wood-dark)}
+.shelf.top{min-height:112px;justify-content:space-between;padding-inline:26px}
+.shelf.books{justify-content:center;gap:clamp(6px,2vw,14px);padding-top:34px}
+.plant{width:58px;height:auto}
+.pic{width:84px;height:auto;margin-bottom:6px}
+.leaf{fill:var(--leaf)} .leaf2{fill:var(--leaf2)} .pot{fill:var(--pot)}
+.frame{fill:var(--wood-dark)} .glass{fill:var(--glass)} .glass2{fill:var(--glass2)} .sun{fill:var(--sun)}
+.metal{fill:var(--metal)} .metal-line{stroke:var(--metal);fill:none;stroke-width:5;stroke-linecap:round}
+
+/* books on the shelf */
+.book{--c:#0F6E8C;position:relative;flex:0 0 auto;width:var(--w);height:var(--h);border-radius:4px 4px 2px 2px;color:#fff;
+  background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 16%,rgba(0,0,0,0) 40%,rgba(0,0,0,.22)),var(--c);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 6px 16px;
+  box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .2s ease;font-family:var(--font-display)}
+.book:hover,.book:focus-visible{transform:translateY(-16px) rotate(-1.5deg)}
+.book .band{width:100%;height:6px;background:rgba(255,255,255,.6);border-radius:2px}
+.book .g{font-family:var(--font-mono);font-size:15px;direction:ltr;opacity:.9}
+.book .t{writing-mode:vertical-rl;font-size:clamp(17px,3.3vw,23px);font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.book .band2{width:60%;height:3px;background:rgba(255,255,255,.4);border-radius:2px}
+
+/* desk */
+.desk{max-width:760px;margin:22px auto 0;padding-inline:16px}
+.desk-items{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 20px}
+.lamp{width:68px;height:auto;flex:0 0 auto}
+.sticky{background:var(--sticky);color:var(--sticky-ink);padding:10px 14px;max-width:250px;font-size:14px;line-height:1.55;
+  transform:rotate(-2deg);box-shadow:0 4px 8px rgba(0,0,0,.2);margin-bottom:10px}
+.sticky b{display:block;font-size:15px}
+.desk-top{height:18px;background:var(--wood);border-radius:6px 6px 0 0;box-shadow:inset 0 3px 0 rgba(255,255,255,.18)}
+.desk-front{height:44px;background:var(--wood-dark);display:flex;justify-content:center;align-items:center}
+.desk-front i{width:70px;height:10px;background:var(--wood);border-radius:3px}
+.floor{background:var(--floor);height:22px}
+@media (min-width:960px){.deco-side{display:block}}
+
+/* ---------- the open book ---------- */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:6px 14px}
+.back{font-weight:700;color:var(--accent)}
+.where{font-family:var(--font-display);font-size:20px;color:var(--muted)}
+.bookwrap{position:relative;perspective:1800px}
+.hard{background:var(--c);border-radius:14px;padding:10px 10px 12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.55)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--paper);color:var(--paper-ink);border-radius:6px;position:relative;overflow:hidden}
+.spread::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 22px);width:44px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.11),transparent)}
+.spread.fwd{animation:fwd .35s ease both}
+.spread.bwd{animation:bwd .35s ease both}
+@keyframes fwd{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes bwd{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.cover{position:absolute;inset:0;z-index:5;border-radius:14px;color:#fff;display:grid;place-items:center;text-align:center;padding:16px;
+  background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.1) 12%,rgba(0,0,0,0) 40%),var(--c);
+  transform-origin:left center;pointer-events:none;animation:openCover .9s ease-in .1s forwards}
+.cover h2{font-size:clamp(28px,6vw,52px)}
+.cover .g{font-family:var(--font-mono);font-size:30px;direction:ltr;opacity:.9}
+@keyframes openCover{0%{transform:rotateY(0);opacity:1}60%{opacity:1}100%{transform:rotateY(-150deg);opacity:0;visibility:hidden}}
+.page{padding:clamp(18px,3vw,32px);min-width:0;display:flex;flex-direction:column;gap:14px}
+@media (max-width:820px){
+  .spread{grid-template-columns:minmax(0,1fr)}
+  .spread::after{display:none}
+  .page+.page{border-top:2px dashed var(--paper-line)}
+}
+
+/* contents spread */
+.titlepage{align-items:center;justify-content:center;text-align:center;min-height:340px;gap:10px}
+.seal{width:92px;height:92px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--font-mono);font-size:30px;direction:ltr}
+.titlepage h2{font-size:clamp(28px,4.5vw,40px)}
+.titlepage p{margin:0;color:var(--paper-muted)}
+.ph{font-size:24px}
+.toc{display:flex;flex-direction:column}
+.toc a{display:block;padding:10px 0;border-bottom:1px solid var(--paper-line)}
+.toc a:hover .tt{color:var(--accent)}
+.toc .row{display:flex;align-items:baseline;gap:8px}
+.toc .tt{font-family:var(--font-display);font-size:19px;font-weight:500}
+.toc .dots{flex:1;min-width:16px;border-bottom:2px dotted var(--paper-line);transform:translateY(-4px)}
+.toc .num{font-family:var(--font-mono);color:var(--paper-muted)}
+.toc .sub{font-size:14px;color:var(--paper-muted)}
+.mini{font-size:13px;color:var(--paper-muted);margin:0}
+
+/* project spread */
+.player{background:#0A1426;border-radius:10px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;color:#C9D6EA;text-align:center}
+.player video{width:100%;height:100%;display:block;background:#000}
+.player .vp{padding:16px}
+.player .vp b{display:block;font-family:var(--font-display);font-size:20px;margin-top:8px}
+.player .vp span{font-size:14px;opacity:.8}
+.gal-main{border-radius:10px;overflow:hidden;background:var(--accent-soft);aspect-ratio:16/10}
+.gal-main img{display:block;width:100%;height:100%;object-fit:cover}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding-block:4px}
+.thumbs button{flex:0 0 92px;border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;background:none}
+.thumbs button[aria-current="true"]{border-color:var(--c)}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.chip{align-self:flex-start;background:var(--c);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px}
+.pt{font-size:clamp(24px,3.6vw,32px)}
+.by{color:var(--paper-muted);font-size:15px;margin:0}
+.lead{font-size:17px;margin:0}
+.sec h3{font-size:17px;color:var(--accent);margin-bottom:4px}
+.sec p{margin:0}
+.sec ol{margin:0;padding-inline-start:22px}
+.sec li{margin-block:4px}
+.sec li::marker{color:var(--accent);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-family:var(--font-mono);font-size:13px;direction:ltr;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 10px}
+
+/* page turning controls */
+.flip{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 16px;font-weight:700}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tab{min-width:36px;text-align:center;padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.tab[aria-current="page"]{background:var(--c);color:#fff;border-color:var(--c)}
+@media (max-width:640px){.tabs{order:3;flex:1 1 100%}}
+
+@media (prefers-reduced-motion:reduce){
+  .cover{display:none}
+  .spread.fwd,.spread.bwd{animation:none}
+  .book{transition:none}
+}
+
+/* ---------- وضع التعديل ---------- */
+body:has(#edbar:not(:empty)){padding-bottom:110px}
+#edbar{position:fixed;inset:auto 0 0 0;z-index:50;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+#edbar:empty{display:none}
+#edmsg{font-size:14px;color:var(--muted)}
+#edmsg[data-bad="1"]{color:#B3261E;font-weight:700}
+.eb{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 14px;display:inline-block}
+.eb.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.fl{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:14px;color:var(--paper-muted)}
+.fl input,.fl textarea{font:inherit;font-weight:400;color:var(--paper-ink);background:var(--paper);border:1px solid var(--paper-line);border-radius:8px;padding:6px 10px;width:100%}
+.erow{display:flex;gap:8px;flex-wrap:wrap}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.ei{position:relative}
+.ei img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px}
+.ei .eb{position:absolute;top:4px;inset-inline-start:4px;padding:0 8px;background:#fff;color:#000}
+.etools{display:flex;flex-direction:column;gap:12px;margin-top:12px;align-items:flex-start}
+.ck{font-size:14px;display:flex;gap:6px;align-items:center}
+.eb.danger{color:#B3261E;align-self:flex-start}
+
+.item{display:flex;flex-direction:column;gap:6px}.pt2{font-family:var(--font-display);font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:0}.item p{margin:0}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script id="data" type="application/json">{"examples": false, "subjects": [{"id": "cs", "name": "Computer Science", "color": "#0F6E8C", "glyph": "\u003c/>", "hue": 196, "w": "clamp(62px,13vw,96px)", "h": "clamp(190px,34vw,290px)", "projects": [{"grade": "Grade 4", "video": "grade4.mp4", "items": [{"name": "Building My First Network", "text": "Students learned basic networking concepts by designing a visual network model, developing their presentation and digital design skills."}, {"name": "Microsoft Word Project", "text": "Students practiced creating and formatting documents, improving their digital literacy and ability to communicate their work."}]}, {"grade": "Grade 5", "video": "grade5.mp4", "items": [{"name": "Online Security", "text": "Students explored online risks and personal data protection, developing their digital awareness and research skills."}, {"name": "My Moving Sprite", "text": "Students created a Scratch animation, developing basic coding, sequencing, and logical thinking skills."}]}, {"grade": "Grade 6", "video": "grade6.mp4", "items": [{"name": "Sports Event Data", "text": "Students cleaned and organized data using Excel, improving their data management and analytical skills."}, {"name": "Space Explorer Game", "text": "Students developed a Scratch game using variables, loops, and conditions, strengthening their programming and problem-solving skills."}]}, {"grade": "Grade 7", "video": "grade7.mp4", "items": [{"name": "My Favorite Things", "text": "Students created interactive Google Forms, developing their digital organization and collaboration skills."}, {"name": "Two Connected Screens", "text": "Students designed a two-screen mobile app, learning interface design, screen navigation, and basic programming."}]}, {"grade": "Grade 8", "video": "grade8.mp4", "items": [{"name": "Excel Functions – Food Categories", "text": "Students applied Excel functions to organize and analyze data, improving their spreadsheet and analytical skills."}, {"name": "My Shopping List", "text": "Students built an app using MIT App Inventor and TinyDB, learning interface design and basic data storage."}]}, {"grade": "Grade 9", "video": "grade9.mp4", "items": [{"name": "Network Security Report", "text": "Students explored network protection measures, developing their research, critical thinking, and report-writing skills."}, {"name": "AI in Our Daily Life", "text": "Students investigated everyday AI applications, understanding their benefits and challenges while improving their research and presentation skills."}]}, {"grade": "Grade 11", "video": "grade11.mp4", "items": [{"name": "Emerging Technology and Technology Law", "text": "Students explored future technologies or app privacy policies, developing their research, analytical, and digital awareness skills."}, {"name": "OpenCV Image Processing", "text": "Students used Python and OpenCV to edit and display images, gaining practical coding and image-processing skills."}]}]}, {"id": "ss", "name": "Social Studies", "color": "#A66A12", "glyph": "◎", "hue": 36, "w": "clamp(70px,14.5vw,108px)", "h": "clamp(205px,37vw,312px)", "projects": [{"grade": "Grade 4", "video": "", "items": [{"name": "My Community Map", "text": "Students draw a map of their neighborhood showing key places, with symbols and a legend."}]}, {"grade": "Grade 5", "video": "", "items": [{"name": "Our Region Timeline", "text": "Students research major events in their region's history and build an illustrated timeline."}]}, {"grade": "Grade 6", "video": "", "items": [{"name": "Ancient Civilizations Museum", "text": "Students create a museum exhibit about an ancient civilization, with artifacts, labels, and a guide script."}]}, {"grade": "Grade 7", "video": "", "items": [{"name": "Trade Routes Across the Ancient World", "text": "Students map a historic trade route and show how goods, ideas, and cultures moved along it."}]}, {"grade": "Grade 8", "video": "", "items": [{"name": "Resources and Economy Atlas", "text": "Students build an atlas showing a country's natural resources and economic activities using maps and data."}]}, {"grade": "Grade 9", "video": "", "items": [{"name": "Field Survey: How Our Community Travels", "text": "Students design and run a survey on how people travel to school or work, then analyze the results."}]}, {"grade": "Grade 11", "video": "", "items": [{"name": "Policy Brief: A Local Challenge", "text": "Students research a local or national issue, such as water use or urban growth, and write a policy brief with recommendations."}]}]}, {"id": "fr", "name": "French", "color": "#8E3B5E", "glyph": "Fr", "hue": 330, "w": "clamp(58px,12vw,90px)", "h": "clamp(180px,31vw,264px)", "projects": [{"grade": "Grade 4", "video": "", "items": [{"name": "My Family (La Famille)", "text": "Students introduce their family in simple French using an illustrated family tree."}]}, {"grade": "Grade 5", "video": "", "items": [{"name": "Colors and Animals Picture Book", "text": "Students create a short illustrated French book describing animals and their colors."}]}, {"grade": "Grade 6", "video": "", "items": [{"name": "A Day at the Café", "text": "Students role-play and record a short dialogue ordering drinks and snacks in French."}]}, {"grade": "Grade 7", "video": "", "items": [{"name": "My Daily Routine (Ma journée)", "text": "Students make a poster or short video describing their day with times and everyday verbs."}]}, {"grade": "Grade 8", "video": "", "items": [{"name": "Restaurant Menu (Le menu)", "text": "Students design a French restaurant menu and perform a waiter and customer role-play."}]}, {"grade": "Grade 9", "video": "", "items": [{"name": "Travel Brochure: A Francophone City", "text": "Students create a brochure promoting a city in France or another French-speaking country and present it."}]}, {"grade": "Grade 11", "video": "", "items": [{"name": "Mini Podcast: Debating Everyday Issues", "text": "Students record a podcast episode in French discussing a topic such as teenagers and technology."}]}]}]}</script>
+<script>
+document.documentElement.lang = 'en';
+document.documentElement.dir = 'ltr';
+
+/* ====== محتوى المكتبة ======
+   كل كتاب مادة، وكل مشروع صفحة فيه: العنوان، الطالبة، الملخص، الفكرة، مراحل التنفيذ، الأدوات، الصور، المقطع.
+   الصور والمقطع الحقيقية تُضاف في الحقلين images و video، وإذا تُركا فارغين تظهر صور توضيحية ومكان للمقطع. */
+const DB = JSON.parse(document.getElementById('data').textContent);
+const SUBJECTS = DB.subjects;
+let EXAMPLES = DB.examples;
+
+const plural = n => n === 1 ? 'grade' : 'grades';
+const spineOf = s => s.spine || s.name;
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ====== صور توضيحية مولّدة ====== */
+function art(s, n){
+  const h = s.hue, h2 = (h + 40 + n * 18) % 360;
+  let dots = '';
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) {
+    dots += `<circle cx='${40 + x * 62}' cy='${36 + y * 66}' r='${2 + ((x + y + n) % 3)}' fill='#fff' opacity='.16'/>`;
+  }
+  const gx = 320 + (n - 1) * 70, size = 110 - n * 10;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='${n % 2 ? 1 : 0.2}'><stop offset='0' stop-color='hsl(${h},55%,24%)'/><stop offset='1' stop-color='hsl(${h2},60%,40%)'/></linearGradient></defs><rect width='640' height='400' fill='url(#g)'/>${dots}<text x='${gx}' y='235' font-family='monospace' font-size='${size}' font-weight='700' fill='#fff' fill-opacity='.92' text-anchor='middle'>${esc(s.glyph)}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const imgsOf = (s, p) => (p.images && p.images.length) ? p.images : [1,2,3].map(n => art(s, n));
+
+/* ====== زخارف الغرفة ====== */
+const SVG_PLANT = `<svg class="plant" viewBox="0 0 80 110" aria-hidden="true"><path d="M40 70C20 60 14 36 22 18C34 30 40 48 40 70Z" class="leaf"/><path d="M40 70C60 58 68 34 58 14C46 28 40 48 40 70Z" class="leaf2"/><path d="M40 72C30 56 34 38 44 26C50 42 46 58 40 72Z" class="leaf"/><path d="M22 72h36l-5 34H27z" class="pot"/></svg>`;
+const SVG_PIC = `<svg class="pic" viewBox="0 0 90 70" aria-hidden="true"><rect x="2" y="2" width="86" height="66" rx="3" class="frame"/><rect x="8" y="8" width="74" height="54" class="glass2"/><path d="M8 62L30 34L46 50L60 30L82 62Z" class="leaf2"/><circle cx="64" cy="22" r="6" class="sun"/></svg>`;
+const SVG_WINDOW = `<svg viewBox="0 0 120 150" width="120" aria-hidden="true"><rect x="2" y="2" width="116" height="146" rx="4" class="frame"/><rect x="10" y="10" width="48" height="62" class="glass"/><rect x="62" y="10" width="48" height="62" class="glass2"/><rect x="10" y="78" width="48" height="62" class="glass2"/><rect x="62" y="78" width="48" height="62" class="glass"/></svg>`;
+const SVG_CLOCK = `<svg viewBox="0 0 100 100" width="100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="frame"/><circle cx="50" cy="50" r="38" class="glass2"/><path d="M50 50V24M50 50L68 58" class="metal-line" style="stroke-width:4"/><circle cx="50" cy="50" r="4" class="metal"/></svg>`;
+const SVG_LAMP = `<svg class="lamp" viewBox="0 0 90 120" aria-hidden="true"><ellipse cx="30" cy="112" rx="24" ry="6" class="metal"/><path d="M30 108L30 72L54 36" class="metal-line"/><path d="M42 24L80 42L68 68L34 48Z" class="frame"/></svg>`;
+
+/* ====== العرض ====== */
+const app = document.getElementById('app');
+let cur = null;
+
+function roomView(){
+  const books = SUBJECTS.map(s => `
+    <a class="book" href="#${s.id}" style="--c:${s.color};--w:${s.w};--h:${s.h}" aria-label="Open the ${esc(s.name)} book, ${s.projects.length} ${plural(s.projects.length)}">
+      <span class="band"></span>
+      <span class="g">${esc(s.glyph)}</span>
+      <span class="t">${esc(spineOf(s))}</span>
+      <span class="band2"></span>
+    </a>`).join('');
+  app.innerHTML = `
+    <div class="room">
+      <div class="room-top"><div class="plaque"><h1>Project-Based Learning Library</h1><p>Student projects across three subjects, Grades 4 to 11</p></div></div>
+      <div class="stage">
+        <div class="deco-side">${SVG_WINDOW}</div>
+        <div class="case"><div class="case-in">
+          <div class="shelf top">${SVG_PLANT}${SVG_PIC}</div>
+          <div class="shelf books">${books}</div>
+        </div></div>
+        <div class="deco-side">${SVG_CLOCK}</div>
+      </div>
+      <div class="desk">
+        <div class="desk-items">
+          ${SVG_LAMP}
+          <div class="sticky"><b>Click any book to open it</b>${EXAMPLES ? 'The projects shown are samples.' : 'Browse the projects page by page.'}</div>
+        </div>
+        <div class="desk-top"></div>
+        <div class="desk-front"><i></i></div>
+      </div>
+      <div class="floor"></div>
+    </div>`;
+}
+
+function contentsSpread(s){
+  const n = s.projects.length;
+  const items = s.projects.map((p, i) => `
+    <a href="#${s.id}-${i + 1}">
+      <div class="row"><span class="tt">${esc(p.grade)}</span><span class="dots"></span><span class="num">${i + 1}</span></div>
+      <div class="sub">${p.items.map(x => esc(x.name)).join(' · ')}</div>
+    </a>`).join('');
+  return `
+    <section class="page titlepage">
+      <div class="seal" aria-hidden="true">${esc(s.glyph)}</div>
+      <h2>${esc(s.name)}</h2>
+      <p>Student projects</p>
+      <p>${n} ${plural(n)}</p>
+    </section>
+    <section class="page">
+      <h3 class="ph">Contents</h3>
+      <div class="toc">${items}</div>
+      ${EXAMPLES ? '<p class="mini">These are sample projects, to be replaced with real student work.</p>' : ''}
+    </section>`;
+}
+
+function projectSpread(s, k){
+  const p = s.projects[k - 1];
+  const player = p.video
+    ? `<div class="player"><video controls preload="metadata" playsinline src="${esc(p.video)}"></video></div>`
+    : `<div class="player"><div class="vp"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg><b>Video coming soon</b></div></div>`;
+  return `
+    <section class="page">${player}</section>
+    <section class="page">
+      <span class="chip">${esc(s.name)} · ${esc(p.grade)}</span>
+      ${p.items.map(it => `<div class="item"><h3 class="pt2">${esc(it.name)}</h3><p>${esc(it.text)}</p></div>`).join('')}
+    </section>`;
+}
+
+function bookView(s, k, opening, dir){
+  const n = s.projects.length;
+  const tabs = [`<a class="tab" href="#${s.id}" ${k === 0 ? 'aria-current="page"' : ''}>Contents</a>`]
+    .concat(s.projects.map((p, i) => `<a class="tab" href="#${s.id}-${i + 1}" title="${esc(p.grade)}" ${k === i + 1 ? 'aria-current="page"' : ''}>${esc(p.grade.replace(/\D/g, "") || i + 1)}</a>`)).join('');
+  const hrefOf = j => j === 0 ? `#${s.id}` : `#${s.id}-${j}`;
+  app.innerHTML = `
+    <div class="bar">
+      <a class="back" href="#">← Library</a>
+      <span class="where">${esc(s.name)}${k ? ` · ${k} of ${n}` : ' · Contents'}</span>
+    </div>
+    <div class="bookwrap" style="--c:${s.color}">
+      <div class="hard"><div class="spread ${dir}">${k === 0 ? contentsSpread(s) : projectSpread(s, k)}</div></div>
+      ${opening ? `<div class="cover" aria-hidden="true"><div><div class="g">${esc(s.glyph)}</div><h2>${esc(s.name)}</h2></div></div>` : ''}
+    </div>
+    <nav class="flip" style="--c:${s.color}" aria-label="Turn pages">
+      <a class="btn" href="${k > 0 ? hrefOf(k - 1) : '#' + s.id}" aria-disabled="${k === 0}">← Previous</a>
+      <div class="tabs">${tabs}</div>
+      <a class="btn" href="${k < n ? hrefOf(k + 1) : '#' + s.id + '-' + n}" aria-disabled="${k === n}">Next →</a>
+    </nav>`;
+  const big = document.getElementById('big');
+  if (big) {
+    const imgs = imgsOf(s, s.projects[k - 1]);
+    app.querySelectorAll('.thumbs button').forEach(b => b.addEventListener('click', () => {
+      big.src = imgs[+b.dataset.k];
+      app.querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-current', String(x === b)));
+    }));
+  }
+}
+
+function route(){
+  const m = /^([a-z]+)(?:-(\d+))?$/.exec(location.hash.slice(1));
+  const s = m && SUBJECTS.find(x => x.id === m[1]);
+  if (s) {
+    let k = m[2] ? +m[2] : 0;
+    if (k > s.projects.length) k = s.projects.length;
+    const same = cur && cur.s === s;
+    const dir = same ? (k > cur.k ? 'fwd' : k < cur.k ? 'bwd' : '') : '';
+    bookView(s, k, !cur, dir);
+    cur = {s, k};
+  } else {
+    cur = null;
+    roomView();
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => {
+  if (!cur || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const n = cur.s.projects.length;
+  let j = cur.k;
+  if (e.key === 'ArrowRight') j = Math.min(n, j + 1);
+  else if (e.key === 'ArrowLeft') j = Math.max(0, j - 1);
+  else if (e.key === 'Escape') { location.hash = ''; return; }
+  else return;
+  if (j !== cur.k) location.hash = j === 0 ? cur.s.id : cur.s.id + '-' + j;
+});
+
+route();
+</script>
+</body></html>
